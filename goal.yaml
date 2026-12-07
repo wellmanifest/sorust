@@ -1,0 +1,32 @@
+version: '1.0'
+governance:
+  delivery:
+    require_goal_a: true
+    default_mode: pull-request
+    allowed_modes:
+    - publish-only
+    - pull-request
+    remote: origin
+    base_branch: main
+    require_clean_governance: true
+project:
+  name: sorust
+  type:
+  - python
+  description: Compiled Python and atomic Rust binaries for Wellmanifest libraries
+versioning:
+  strategy: semver
+  files:
+  - VERSION
+  - pyproject.toml:version
+publishing:
+  enabled: true
+  registries:
+  - pypi
+  dry_run: false
+strategies:
+  python:
+    test: pytest tests/ -v
+    build: python -m build
+    publish: twine upload --skip-existing dist/sorust-{version}*
+    publish_enabled: true
