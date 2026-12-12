@@ -23,5 +23,78 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "767ae781da4c7aa45218c18eebbb460e437cae83",
+    "targetBranch": "main",
+    "outcome": "Document and package the Sorust PHP/Plesk extension: ffi, extension and worker profiles, a closed component manifest, Plesk configuration, semantic parity gate, private adopter audit, adoption matrix and a Cotutorial deployment scenario.",
+    "nonGoals": [
+      "Deploy or execute changes on a Plesk host from this ticket.",
+      "Replace the Python/Rust dual-artifact contract.",
+      "Add runtime dependencies to Sorust."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 90,
+    "budgets": {
+      "maxAffectedComponents": 4,
+      "maxImplementationFiles": 20,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep Sorust dependency-free. Add a separate PHP component profile and schema, verify it through examples and the Sorust runtime, and prescribe Plesk deployment and parity gates without changing the existing dual-artifact backend.",
+      "components": [
+        {
+          "name": "php-plesk-standard",
+          "paths": [
+            "docs/**",
+            "README.md"
+          ]
+        },
+        {
+          "name": "php-component-schema",
+          "paths": [
+            "docs/schemas/**"
+          ]
+        },
+        {
+          "name": "php-plesk-examples",
+          "paths": [
+            "examples/php-plesk/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "New sorust.php-component/v1 manifest schema"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove the PHP/Plesk documentation and examples; the Python/Rust dual-artifact standard remains unchanged."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m json.tool docs/schemas/sorust.php-component.v1.schema.json",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Schema and governance checks"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "bash examples/php-plesk/ffi-selftest.sh",
+          "bash examples/php-plesk/private-audit.sh"
+        ],
+        "evidence": "Local FFI and privacy audits"
+      }
+    ]
+  }
 }
