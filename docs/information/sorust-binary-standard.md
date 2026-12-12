@@ -3,12 +3,12 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "sorust-binary-standard",
   "kind": "information",
-  "version": 26,
+  "version": 27,
   "title": "Sorust 0.1: standard dwóch artefaktów",
   "status": "implemented",
   "owner": "wellmanifest/sorust",
   "created": "2026-11-09",
-  "updated": "2026-11-11",
+  "updated": "2026-12-12",
   "review_after": "2027-02-09",
   "source_revision": "754453b21bf084a6639f8bad2eb2145d59def066",
   "affected_repositories": [
@@ -16,6 +16,9 @@
   ],
   "evidence": [
     "https://github.com/wellmanifest/sorust",
+    "docs/information/sorust-php-plesk-standard.md",
+    "docs/schemas/sorust.php-component.v1.schema.json",
+    "examples/php-plesk/",
     "receipt:sorust-initial-ref-plan.7e901cfd9781e8596e6a56da24744b400052a82a42880e1a9f2f9a916ca85045",
     "https://github.com/subactor/onedev-agent/pull/934",
     "https://github.com/subactor/onedev-agent/pull/935",
@@ -153,6 +156,16 @@
 ## Purpose
 
 Sorust dostarcza wspólny kontrakt budowania dla bibliotek Wellmanifest `nl-*`: pozostały Python jako importowalne rozszerzenia oraz wydzielone, atomowe jądra Rust. Wersja 0.1 jest zbudowaną i przetestowaną implementacją referencyjną. Publikacja źródeł przechodzi chroniony PR; wydanie w rejestrze i migracje konsumentów pozostają osobnymi zadaniami.
+
+<!-- docs:section php -->
+## PHP i Plesk
+
+Standard obejmuje także projekty, których kod źródłowy pozostaje w PHP i działa
+na Plesku. Trzy profile — `ffi`, `extension` i `worker` — oraz manifest
+`sorust.php-component/v1`, konfigurację PHP-FPM, atomowe wdrożenie, wymóg
+prywatnych repozytoriów i scenariusz Cotutorial opisuje
+[standard PHP/Plesk](sorust-php-plesk-standard.md). Nie zmienia to kontraktu
+dwóch artefaktów Python/Rust; to dodatkowy profil konsumenta.
 
 <!-- docs:section scope -->
 ## Scope
