@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellmanifest.dev/schemas/sorust/php-component/v1",
+  "title": "Sorust PHP component manifest v1",
+  "description": "Closed manifest for a Rust native component consumed by PHP on Plesk: FFI cdylib, native PHP extension, or prebuilt worker.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "abi_version", "package", "platform", "rustc", "source_sha256", "php", "headers", "artifacts"],
+  "properties": {
+    "schema": { "const": "sorust.php-component/v1" },
+    "abi_version": { "const": 1 },
+    "package": {
+      "type": "string",
+      "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*(\\.[a-zA-Z_][a-zA-Z0-9_]*)*$"
+    },
+    "platform": { "type": "string", "minLength": 1 },
+    "rustc": { "type": "string", "minLength": 1 },
+    "source_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "php": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "min_version", "max_version"],
+      "properties": {
+        "mode": { "enum": ["ffi", "extension", "worker"] },
+        "min_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "max_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "api": { "type": "string", "pattern": "^[0-9]+$" },
+        "zts": { "type": "boolean" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "extension" } }, "required": ["mode"] },
+          "then": { "required": ["api", "zts"] }
+        }
+      ]
+    },
+    "headers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^_native/[^/\\\\:]+\\.h$" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      },
+      "uniqueItems": true
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "path", "sha256"],
+            "properties": {
+              "kind": { "const": "php-ffi-cdylib" },
+              "path": { "type": "string", "pattern": "^_native/[^/\\\\:]+\\.(so|dylib|dll)$" },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "path", "sha256"],
+            "properties": {
+              "kind": { "const": "php-extension" },
+              "path": { "type": "string", "pattern": "^_native/[^/\\\\:]+\\.(so|dylib|dll)$" },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "path", "sha256"],
+            "properties": {
+              "kind": { "const": "php-worker" },
+              "path": { "type": "string", "pattern": "^_bin/[^/\\\\:]+$" },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "php": { "properties": { "mode": { "const": "ffi" } } } }, "required": ["php"] },
+      "then": {
+        "properties": {
+          "headers": { "minItems": 1 },
+          "artifacts": { "items": { "properties": { "kind": { "const": "php-ffi-cdylib" } } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "php": { "properties": { "mode": { "const": "extension" } } } }, "required": ["php"] },
+      "then": {
+        "properties": {
+          "headers": { "maxItems": 0 },
+          "artifacts": { "items": { "properties": { "kind": { "const": "php-extension" } } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "php": { "properties": { "mode": { "const": "worker" } } } }, "required": ["php"] },
+      "then": {
+        "properties": {
+          "headers": { "maxItems": 0 },
+          "artifacts": { "items": { "properties": { "kind": { "const": "php-worker" } } } }
+        }
+      }
+    }
+  ]
+}

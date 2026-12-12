@@ -1,0 +1,4 @@
+[
+  "safe text",
+  {"input": "Authorization: Bearer abc123", "expected": "Authorization: Bearer [REDACTED:bearer]"}
+]
