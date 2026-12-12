@@ -1,0 +1,99 @@
+{
+  "id": "sorust-php-plesk-native",
+  "title": "Wdróż jądro Rust Sorust dla PHP na Plesku ({{domain}})",
+  "summary": "Audytuje PHP/Plesk, weryfikuje manifest i sumy artefaktu, wymaga prywatnego repozytorium oraz zgody właściciela, a następnie planuje atomowe wdrożenie profilu ffi, extension albo worker z testem ABI i rollbackiem.",
+  "tags": ["sorust", "php", "plesk", "rust", "ffi", "extension", "worker", "private", "optymalizacja"],
+  "steps": [
+    {
+      "id": "step-1-audit-php-plesk",
+      "title": "Zbadaj PHP, Plesk, FFI i widoczność repozytorium",
+      "actor": "machine",
+      "kind": "read",
+      "description": "Ustal wersję PHP i API, obecność FFI, handler Plesk, architekturę oraz to, czy repozytorium i artefakty są prywatne.",
+      "bang_commands": [
+        "php -v && php -i | grep -E 'PHP API|Thread Safety|ffi.enable'",
+        "php -m | grep -i ffi || true",
+        "plesk bin php_handler --list",
+        "gh repo view {{repo}} --json visibility,isPrivate",
+        "sha256sum {{artifact_path}}"
+      ]
+    },
+    {
+      "id": "step-2-verify-manifest",
+      "title": "Zweryfikuj manifest Sorust i sumy artefaktów",
+      "actor": "machine",
+      "kind": "read",
+      "depends_on": ["step-1-audit-php-plesk"],
+      "description": "Sprawdza schemat sorust.php-component/v1, zgodność trybu z artefaktem oraz SHA-256 przed jakimkolwiek zapisem.",
+      "bang_commands": [
+        "python3 examples/php-plesk/verify-manifest.py {{package_dir}}",
+        "bash examples/php-plesk/plesk-plan.sh --manifest {{manifest}} --package-dir {{package_dir}} --target /opt/twinerd/php"
+      ]
+    },
+    {
+      "id": "step-3-owner-approval",
+      "title": "Właściciel zatwierdza profil, cel i prywatność",
+      "actor": "human",
+      "kind": "manual",
+      "depends_on": ["step-2-verify-manifest"],
+      "boundary_code": "sorust_php_plesk_owner_approval",
+      "description": "Wybierz ffi, extension albo worker. Zatwierdź domenę, katalog docelowy oraz prywatność repozytorium i artefaktów. Nie podawaj haseł w tym kroku; poświadczenia Pleska/Lockerless przekazuje osobny kanał.",
+      "bang_links": [
+        "https://{{plesk_host}}:8443/admin/php/settings",
+        "https://github.com/{{repo}}/settings"
+      ]
+    },
+    {
+      "id": "step-4-deploy-atomic",
+      "title": "Zainstaluj artefakt atomowo poza httpdocs",
+      "actor": "machine",
+      "kind": "write",
+      "requires_grant": true,
+      "depends_on": ["step-3-owner-approval"],
+      "description": "Utwórz releases/<version>, skopiuj zweryfikowane pliki i podmień symlink current. Katalog publiczny domeny pozostaje nietknięty.",
+      "bang_commands": [
+        "install -d -o root -g root -m 0755 /opt/twinerd/php/releases/{{version}}",
+        "cp -a {{package_dir}}/. /opt/twinerd/php/releases/{{version}}/",
+        "ln -sfn releases/{{version}} /opt/twinerd/php/current"
+      ]
+    },
+    {
+      "id": "step-5-activate-profile",
+      "title": "Aktywuj ffi, extension albo worker",
+      "actor": "machine",
+      "kind": "write",
+      "requires_grant": true,
+      "depends_on": ["step-4-deploy-atomic"],
+      "description": "Dla ffi ustaw ffi.enable=preload w dedykowanej puli i opcache.preload. Dla extension dodaj extension=/opt/twinerd/php/current/<artefakt>. Dla workera uruchom usługę z gniazdem Unix. Następnie przeładuj dokładny plesk-phpXX-fpm.",
+      "bang_commands": [
+        "systemctl reload plesk-php84-fpm",
+        "systemctl status twinerd-native-worker --no-pager || true"
+      ]
+    },
+    {
+      "id": "step-6-verify-native",
+      "title": "Sprawdź ABI, wynik i brak sekretów",
+      "actor": "machine",
+      "kind": "read",
+      "depends_on": ["step-5-activate-profile"],
+      "description": "Wywołaj funkcję przez FFI/rozszerzenie/worker, porównaj wynik z referencją i sprawdź, że logi oraz argv nie zawierają sekretów.",
+      "bang_commands": [
+        "php -r 'require \"/opt/twinerd/php/current/php/ffi-bootstrap.php\"; $k = new SorustKernel(\"/opt/twinerd/php/current/_native/libsorust_kernel.so\"); echo $k->countAsciiTokens(\"one two\"), PHP_EOL;'",
+        "journalctl -u twinerd-native-worker -n 20 --no-pager | grep -Ei 'password|token|secret' && exit 1 || true"
+      ]
+    },
+    {
+      "id": "step-7-rollback",
+      "title": "Wycofaj przy błędzie bez utraty danych klienta",
+      "actor": "machine",
+      "kind": "write",
+      "requires_grant": true,
+      "depends_on": ["step-6-verify-native"],
+      "description": "Uruchamiaj tylko po niepowodzeniu kroku 5 lub 6. Przywróć poprzedni symlink current i poprzedni handler PHP; nie usuwaj danych domeny.",
+      "bang_commands": [
+        "ln -sfn releases/{{previous_version}} /opt/twinerd/php/current",
+        "systemctl reload plesk-php84-fpm"
+      ]
+    }
+  ]
+}

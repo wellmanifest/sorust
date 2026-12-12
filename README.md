@@ -29,6 +29,14 @@ To licznik tokenów bajtowych rozdzielonych białymi znakami ASCII, nie tokenize
 
 [Standard, instrukcja adopcji i wyniki walidacji](docs/information/sorust-binary-standard.md).
 
+## PHP i Plesk
+
+Sorust obsługuje też projekty, których źródła pozostają w PHP: profil `ffi`
+(cdylib + nagłówek C), `extension` (binarka PHP na dokładne API/ZTS) oraz
+`worker` (proces poza PHP-FPM). Manifest `sorust.php-component/v1`, konfigurację
+Pleska, wymóg prywatnych repozytoriów i scenariusz Cotutorial opisuje
+[standard PHP/Plesk](docs/information/sorust-php-plesk-standard.md).
+
 Sama zależność runtime `sorust` nie kompiluje konsumenta. Do wytwarzania jego własnych artefaktów służy jawny backend `sorust.backend` opisany w instrukcji adopcji.
 
 W repozytorium stosuj checkout `.venv` i zatwierdzony runtime `wellman run`; testy wymagają jawnego `WELLMANIFEST_BASE_SHA` przy braku zdalnej gałęzi bazowej. Zweryfikowano Linux x86_64 / CPython 3.13. Pozostałe platformy i protected CI wymagają osobnej walidacji.
