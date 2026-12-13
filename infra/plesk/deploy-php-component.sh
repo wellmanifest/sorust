@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Deploy a verified sorust.php-component/v1 package atomically to Plesk.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+export PYTHONPATH="$repo_root/src${PYTHONPATH:+:$PYTHONPATH}"
+exec "${PYTHON:-python3}" -m sorust.plesk_deploy "$@"
