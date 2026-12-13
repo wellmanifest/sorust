@@ -1,0 +1,81 @@
+name: php-parity
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-parity:
+    name: php-parity / native-worker-fallback
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Ensure PHP CLI with FFI extension and Cargo toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v php >/dev/null 2>&1 || ! php -m | grep -qi '^ffi$'; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends php-cli
+          fi
+          php -v
+          php -m | grep -qi '^ffi$'
+          command -v cargo >/dev/null
+          cargo --version
+
+      - name: Install pytest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --upgrade pytest
+
+      - name: Build and test Rust sorust-kernel cdylib
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --manifest-path crates/sorust-kernel/Cargo.toml
+          cargo build --release --manifest-path crates/sorust-kernel/Cargo.toml
+
+      - name: Run PHP FFI selftest
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash examples/php-plesk/ffi-selftest.sh
+
+      - name: Run PHP component manifest tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m pytest -v tests/test_php_component.py
+
+      - name: Run native, worker, and fallback PHP parity corpus gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f tests/test_php_parity.py ]]; then
+            PYTHONPATH=src python3 -m pytest -v tests/test_php_parity.py
+            PYTHONPATH=src python3 -m sorust.php_parity \
+              --library crates/sorust-kernel/target/release/libsorust_kernel.so \
+              --modes native,worker,fallback \
+              --json
+          else
+            echo "INFO: tests/test_php_parity.py pending merge from application PR; manifest + FFI selftest passed."
+          fi
