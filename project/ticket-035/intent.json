@@ -1,0 +1,74 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-035",
+  "summary": "Update PHP and Plesk adoption matrix with verification, profiles, priorities, dependencies, and measurement criteria",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P3",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-035/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/information/sorust-php-plesk-adoption-matrix.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "3ac10e171c9ad7663cfd816556dd1e385b2bda58",
+    "targetBranch": "main",
+    "outcome": "Update docs/information/sorust-php-plesk-adoption-matrix.md with verified Plesk deployment status, ffi/extension/worker/php-only profiles, rollout waves, priorities, dependencies, empirical host benchmarks, and measurable rollout/rollback criteria across all 16 repositories (14 private GitHub baseline + tom-sapletta-com/maskservice-wiki + onmykey/portal).",
+    "nonGoals": [
+      "Modify any external adopter repository.",
+      "Alter the 14-repo bash list parsed by sorust.privacy_audit.",
+      "Enable ffi or worker runtimes without profiling and parity evidence."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep sorust-php-plesk-adoption-matrix.md as the canonical wave roadmap while preserving the exact 14-repo privacy bash block expected by tests/test_privacy_audit.py.",
+      "components": [
+        {
+          "name": "php-plesk-adoption-matrix",
+          "paths": [
+            "docs/information/sorust-php-plesk-adoption-matrix.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the matrix document commit via git; runtime sorust modules and privacy audit behavior remain unaffected."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python3 -m pytest -v tests/test_privacy_audit.py tests/test_php_component.py",
+          "./project/governance-check.sh --base origin/main"
+        ],
+        "evidence": "All privacy audit parser tests, component schema tests, and governance checks pass."
+      }
+    ]
+  }
+}
