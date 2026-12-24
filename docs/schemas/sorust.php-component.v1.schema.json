@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wellmanifest.dev/schemas/sorust/php-component/v1",
+  "$id": "https://wellmanifest.com/schemas/sorust/php-component/v1",
   "title": "Sorust PHP component manifest v1",
   "description": "Closed manifest for a Rust native component consumed by PHP on Plesk: FFI cdylib, native PHP extension, or prebuilt worker.",
   "type": "object",
