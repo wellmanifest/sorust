@@ -87,7 +87,8 @@
           "worktree-guard.yaml",
           ".gitattributes",
           ".github/workflows/new-project-branch-hygiene.yml",
-          "pyproject.toml"
+          "pyproject.toml",
+          "errors/**"
         ]
       },
       "infrastructure": {
