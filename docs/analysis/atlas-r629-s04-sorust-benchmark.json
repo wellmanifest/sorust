@@ -1,0 +1,95 @@
+{
+  "schema": "atlas.r629.s04.sorust-benchmark/v1",
+  "generated_at": "2026-12-28T13:26:51Z",
+  "track": "Atlas r6.29 S04",
+  "execution_authority": false,
+  "auto_import": false,
+  "production_hold": true,
+  "repository": "wellmanifest/sorust",
+  "source_revision": "db043ea1dd715ba081d8f6a406a8c853018a9ef5",
+  "environment": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "6.17.0-41-generic",
+    "python": "CPython 3.13.12",
+    "rustc": "1.97.1",
+    "cargo": "1.97.1",
+    "manifest_schema": "sorust.artifacts/v1",
+    "abi_version": 1,
+    "verify_artifacts_passed": true
+  },
+  "semantic_parity": {
+    "cases_total": 7,
+    "cases_passed": 7,
+    "all_backends_identical": true,
+    "cases": [
+      "empty_bytes",
+      "ascii_whitespace_only",
+      "ascii_ht_lf_vt_ff_cr_space",
+      "utf8_nbsp_u00a0_opaque_byte",
+      "single_10kb_token",
+      "thousand_mixed_tokens",
+      "bytes_subclass_normalization"
+    ]
+  },
+  "cold_start_ms": {
+    "trials": 10,
+    "pure_python_stdlib": { "p50": 18.87, "p95": 22.22, "min": 16.98 },
+    "sorust_rust_c_abi": { "p50": 38.12, "p95": 41.01, "min": 36.21, "delta_vs_stdlib_p50_ms": 19.25 },
+    "sorust_compiled_python": { "p50": 43.43, "p95": 50.51, "min": 38.78, "delta_vs_stdlib_p50_ms": 24.56 }
+  },
+  "throughput_and_python_heap": {
+    "1KiB": {
+      "bytes": 1025,
+      "tokens": 161,
+      "bytes_split": { "median_ms": 0.0067, "p95_ms": 0.0074, "mb_s": 145.5, "peak_kib": 7.34 },
+      "compiled_python_call": { "median_ms": 1.2741, "p95_ms": 1.5522, "mb_s": 0.8, "peak_kib": 401.24 },
+      "compiled_python_prepared": { "median_ms": 0.0046, "p95_ms": 0.0047, "mb_s": 212.3, "peak_kib": 0.0 },
+      "rust_call": { "median_ms": 0.0034, "p95_ms": 0.0036, "mb_s": 284.1, "peak_kib": 0.46 },
+      "rust_prepared": { "median_ms": 0.0034, "p95_ms": 0.0038, "mb_s": 284.5, "peak_kib": 0.46 }
+    },
+    "64KiB": {
+      "bytes": 65600,
+      "tokens": 10250,
+      "bytes_split": { "median_ms": 0.3624, "p95_ms": 1.4899, "mb_s": 172.6, "peak_kib": 465.71 },
+      "compiled_python_call": { "median_ms": 1.9397, "p95_ms": 2.3104, "mb_s": 32.3, "peak_kib": 401.24 },
+      "compiled_python_prepared": { "median_ms": 0.3994, "p95_ms": 0.5102, "mb_s": 156.7, "peak_kib": 0.06 },
+      "rust_call": { "median_ms": 0.0684, "p95_ms": 0.0971, "mb_s": 915.2, "peak_kib": 0.46 },
+      "rust_prepared": { "median_ms": 0.0884, "p95_ms": 0.1649, "mb_s": 707.9, "peak_kib": 0.46 }
+    },
+    "1MiB": {
+      "bytes": 1049600,
+      "tokens": 164000,
+      "bytes_split": { "median_ms": 11.3628, "p95_ms": 22.0896, "mb_s": 88.1, "peak_kib": 7530.37 },
+      "compiled_python_call": { "median_ms": 8.8259, "p95_ms": 14.3582, "mb_s": 113.4, "peak_kib": 401.24 },
+      "compiled_python_prepared": { "median_ms": 4.6573, "p95_ms": 6.4067, "mb_s": 214.9, "peak_kib": 0.06 },
+      "rust_call": { "median_ms": 1.3979, "p95_ms": 6.5259, "mb_s": 716.1, "peak_kib": 0.46 },
+      "rust_prepared": { "median_ms": 1.2993, "p95_ms": 3.99, "mb_s": 770.4, "peak_kib": 0.46 }
+    },
+    "10MiB": {
+      "bytes": 10496000,
+      "tokens": 1640000,
+      "bytes_split": { "median_ms": 127.2832, "p95_ms": 134.6297, "mb_s": 78.6, "peak_kib": 74421.28 },
+      "compiled_python_call": { "median_ms": 54.3804, "p95_ms": 60.8075, "mb_s": 184.1, "peak_kib": 401.24 },
+      "compiled_python_prepared": { "median_ms": 45.4126, "p95_ms": 60.0804, "mb_s": 220.4, "peak_kib": 0.06 },
+      "rust_call": { "median_ms": 13.1951, "p95_ms": 15.9608, "mb_s": 758.6, "peak_kib": 0.46 },
+      "rust_prepared": { "median_ms": 11.0168, "p95_ms": 13.2061, "mb_s": 908.6, "peak_kib": 0.46 }
+    }
+  },
+  "code_findings": [
+    {
+      "id": "SORUST-S04-001",
+      "file": "src/sorust/__init__.py",
+      "summary": "_kernel() uses @lru_cache(maxsize=1) while _compiled() is uncached, re-reading and SHA-256 hashing packaged binaries on every count_ascii_tokens(..., backend='compiled-python') call (+~1.27 ms and 401.24 KiB heap per call). prepare_ascii_token_counter(backend='compiled-python') eliminates this overhead."
+    }
+  ],
+  "not_run": [
+    "linux-arm64 / Debian native wheel benchmark",
+    "PHP FFI / extension / worker runtime benchmark on Plesk"
+  ],
+  "decision_rule": {
+    "do_not_rewrite": "One-shot CLI workloads processing < 64 KiB where +19.25 ms cold-start import exceeds compute savings.",
+    "adopt_rust_c_abi": "Long-lived daemons, streaming parsers, or batch payloads >= 64 KiB (up to 11.5x faster and 161,785x less Python heap at 10 MiB).",
+    "prefer_prepared_api": "Always use prepare_ascii_token_counter() for repeated calls, especially when selecting compiled-python."
+  }
+}
