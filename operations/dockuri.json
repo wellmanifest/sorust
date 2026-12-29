@@ -1,0 +1,91 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-sorust",
+  "repository": "https://github.com/wellmanifest/sorust",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "sorust_reference_count_ascii_tokens",
+      "name": "sorust_reference_count_ascii_tokens",
+      "uri": "proc://wellmanifest-sorust/tokens/reference-count/v1",
+      "desc": "Count ASCII whitespace-delimited tokens using the pure Python reference implementation.",
+      "effects": ["pure"],
+      "runtimeRef": "src/sorust/php_parity.py:reference_count_ascii_tokens",
+      "tags": ["sorust", "tokens", "pure"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["data"],
+        "properties": {
+          "data": {}
+        }
+      },
+      "outputSchema": {
+        "type": "integer"
+      }
+    },
+    {
+      "id": "sorust_default_token_corpus",
+      "name": "sorust_default_token_corpus",
+      "uri": "proc://wellmanifest-sorust/tokens/default-corpus/v1",
+      "desc": "Build the deterministic synthetic ASCII token parity corpus.",
+      "effects": ["pure"],
+      "runtimeRef": "src/sorust/php_parity.py:default_token_corpus",
+      "tags": ["sorust", "corpus", "pure"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "size": {"type": "integer", "minimum": 1}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "sorust_evaluate_repo_visibility",
+      "name": "sorust_evaluate_repo_visibility",
+      "uri": "proc://wellmanifest-sorust/privacy/evaluate-visibility/v1",
+      "desc": "Evaluate a repository visibility metadata payload against privacy audit rules.",
+      "effects": ["pure"],
+      "runtimeRef": "src/sorust/privacy_audit.py:evaluate_repo_visibility",
+      "tags": ["sorust", "privacy", "audit"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repo", "payload"],
+        "properties": {
+          "repo": {"type": "string"},
+          "payload": {},
+          "error": {"type": ["string", "null"]}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "sorust_count_ascii_tokens_many",
+      "name": "sorust_count_ascii_tokens_many",
+      "uri": "proc://wellmanifest-sorust/tokens/count-many/v1",
+      "desc": "Count ASCII whitespace-delimited tokens across a batch of byte inputs.",
+      "effects": ["pure"],
+      "runtimeRef": "src/sorust/_compat.py:count_ascii_tokens_many",
+      "tags": ["sorust", "tokens", "batch"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["inputs"],
+        "properties": {
+          "inputs": {"type": "array"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    }
+  ]
+}
