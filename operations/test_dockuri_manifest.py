@@ -67,6 +67,32 @@ class SorustDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}))
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_schema(op["outputSchema"], op["id"])
+
+    def _assert_closed_schema(self, schema: dict, ctx: str) -> None:
+        self.assertIsInstance(schema, dict, ctx)
+        if "anyOf" in schema:
+            self.assertTrue(schema["anyOf"], ctx)
+            for branch in schema["anyOf"]:
+                self._assert_closed_schema(branch, ctx)
+            return
+        stype = schema.get("type")
+        if stype == "object":
+            ap = schema.get("additionalProperties")
+            if ap is False:
+                props = schema.get("properties")
+                self.assertIsInstance(props, dict, ctx)
+                for key, sub in props.items():
+                    self._assert_closed_schema(sub, f"{ctx}.{key}")
+            else:
+                self.assertIsInstance(ap, dict, ctx)
+                self.assertIn("type", ap, ctx)
+        elif stype == "array":
+            items = schema.get("items")
+            self.assertIsInstance(items, dict, ctx)
+            self._assert_closed_schema(items, f"{ctx}[]")
+        else:
+            self.assertIn("type", schema, ctx)
 
     def test_all_four_runtime_refs_resolve_match_signatures_and_invoke(self) -> None:
         original_path = list(sys.path)
@@ -99,16 +125,24 @@ class SorustDockuriManifestTests(unittest.TestCase):
             corpus = resolved["sorust_default_token_corpus"](size=5)
             self.assertIsInstance(corpus, list)
             self.assertEqual(len(corpus), 5)
+            for entry in corpus:
+                self.assertEqual(set(entry.keys()), {"id", "input_b64", "expected"})
+                self.assertIsInstance(entry["expected"], int)
 
             vis = resolved["sorust_evaluate_repo_visibility"](
                 "wellmanifest/sorust",
                 {"private": False, "visibility": "public"},
             )
             self.assertIsInstance(vis, dict)
+            self.assertEqual(
+                set(vis.keys()),
+                {"repo", "ok", "alert_code", "visibility", "is_private", "detail"},
+            )
             self.assertIs(vis["ok"], False)
 
             counts = resolved["sorust_count_ascii_tokens_many"]([b"a b", b"c"])
             self.assertEqual(counts, [2, 1])
+            self.assertTrue(all(type(x) is int for x in counts))
         finally:
             sys.path[:] = original_path
 
